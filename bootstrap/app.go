@@ -10,7 +10,7 @@ import (
 	"laravel-go-grpc-sample/routes"
 )
 
-// Options configures the Laravel Go application.
+// Options configures the Laravel for Go application.
 func Options() laravel.Options {
 	return laravel.Options{
 		Routes: laravel.Routes{
