@@ -4,14 +4,14 @@
 
 ## Structure
 
-- `bootstrap/` — wires routes, embedded views, and `grpc.New()`.
-- `proto/` — Protobuf Edition 2024 schemas and Buf v2 config.
-- `genproto/` — generated Go and TypeScript ConnectRPC stubs.
-- `models/` & `policies/` — `User` model and `policies.DrawQuote`.
-- `quotes/` — quote pool with optional deterministic seeding.
-- `resources/` — embedded view (`welcome.html`) and Alpine.js client (`app.ts`).
-- `rpc/inspire_service/` — ConnectRPC handler with `auth.Authorize` and `validation.Validate`.
-- `routes/` — mounts browser views (`web.go`) and `InspireService` (`api.go`).
+- `bootstrap/`: wires routes, embedded views, and `grpc.New()`.
+- `proto/`: Protobuf Edition 2024 schemas and Buf v2 config.
+- `genproto/`: generated Go and TypeScript ConnectRPC stubs.
+- `models/` & `policies/`: `User` model and `policies.DrawQuote`.
+- `quotes/`: quote pool with optional deterministic seeding.
+- `resources/`: embedded view (`welcome.html`) and Alpine.js client (`app.ts`).
+- `rpc/inspire_service/`: ConnectRPC handler with `auth.Authorize` and `validation.Validate`.
+- `routes/`: mounts browser views (`web.go`) and `InspireService` (`api.go`).
 
 ## Requirements
 
