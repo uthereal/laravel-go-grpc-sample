@@ -39,7 +39,7 @@ func New(pool quotes.Pool) (inspireconnect.InspireServiceHandler, error) {
 func (h *defaultHandler) DrawQuote(
 	_ context.Context, req *connect.Request[draw_quote.DrawQuoteRequest],
 ) (*connect.Response[draw_quote.DrawQuoteResponse], error) {
-	selected, total, err := h.pool.Draw(req.Msg.GetSeed())
+	quote, total, err := h.pool.Draw(req.Msg.GetSeed())
 	if err != nil {
 		return nil, &web.Error{
 			Status:  http.StatusInternalServerError,
@@ -49,8 +49,7 @@ func (h *defaultHandler) DrawQuote(
 	}
 
 	msg := draw_quote.DrawQuoteResponse_builder{
-		Quote:    &selected.Text,
-		Author:   &selected.Author,
+		Quote:    &quote,
 		PoolSize: new(int32(total)),
 	}.Build()
 	return connect.NewResponse(msg), nil

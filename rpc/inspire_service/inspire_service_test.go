@@ -30,11 +30,8 @@ func TestHandler_DrawQuote(t *testing.T) {
 
 	seed := int64(42)
 	pool := stubPool{
-		quote: &quotes.Quote{
-			Text:   "Simplicity is the ultimate sophistication.",
-			Author: "Leonardo da Vinci",
-		},
-		size: 20,
+		quote: "Simplicity is the ultimate sophistication. - Leonardo da Vinci",
+		size:  20,
 	}
 
 	t.Run("returns quote from pool", func(t *testing.T) {
@@ -48,10 +45,7 @@ func TestHandler_DrawQuote(t *testing.T) {
 		)
 		res, err := h.DrawQuote(t.Context(), req)
 		require.NoError(t, err)
-		assert.Equal(
-			t, "Simplicity is the ultimate sophistication.", res.Msg.GetQuote(),
-		)
-		assert.Equal(t, "Leonardo da Vinci", res.Msg.GetAuthor())
+		assert.Equal(t, pool.quote, res.Msg.GetQuote())
 		assert.Equal(t, int32(20), res.Msg.GetPoolSize())
 	})
 

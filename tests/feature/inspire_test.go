@@ -49,7 +49,6 @@ func TestInspireService_DrawQuote(t *testing.T) {
 				res := client.GetJSON(getURL).AssertOK()
 				payload := res.JSON[drawQuotePayload]()
 				assert.NotEmpty(t, payload.Quote)
-				assert.NotEmpty(t, payload.Author)
 				assert.GreaterOrEqual(t, payload.PoolSize, tt.wantMinSz)
 				return
 			}
@@ -57,7 +56,6 @@ func TestInspireService_DrawQuote(t *testing.T) {
 			res1 := client.PostJSON(endpoint, tt.body).AssertOK()
 			p1 := res1.JSON[drawQuotePayload]()
 			assert.NotEmpty(t, p1.Quote)
-			assert.NotEmpty(t, p1.Author)
 			assert.GreaterOrEqual(t, p1.PoolSize, tt.wantMinSz)
 
 			if _, hasSeed := tt.body["seed"]; hasSeed {

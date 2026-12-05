@@ -20,12 +20,11 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// DrawQuoteResponse returns the drawn inspiring quote and pool metadata.
+// DrawQuoteResponse returns the selected quote and pool metadata.
 type DrawQuoteResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Quote       *string                `protobuf:"bytes,1,opt,name=quote"`
-	xxx_hidden_Author      *string                `protobuf:"bytes,2,opt,name=author"`
-	xxx_hidden_PoolSize    int32                  `protobuf:"varint,3,opt,name=pool_size,json=poolSize"`
+	xxx_hidden_PoolSize    int32                  `protobuf:"varint,2,opt,name=pool_size,json=poolSize"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -67,16 +66,6 @@ func (x *DrawQuoteResponse) GetQuote() string {
 	return ""
 }
 
-func (x *DrawQuoteResponse) GetAuthor() string {
-	if x != nil {
-		if x.xxx_hidden_Author != nil {
-			return *x.xxx_hidden_Author
-		}
-		return ""
-	}
-	return ""
-}
-
 func (x *DrawQuoteResponse) GetPoolSize() int32 {
 	if x != nil {
 		return x.xxx_hidden_PoolSize
@@ -86,17 +75,12 @@ func (x *DrawQuoteResponse) GetPoolSize() int32 {
 
 func (x *DrawQuoteResponse) SetQuote(v string) {
 	x.xxx_hidden_Quote = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
-}
-
-func (x *DrawQuoteResponse) SetAuthor(v string) {
-	x.xxx_hidden_Author = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
 }
 
 func (x *DrawQuoteResponse) SetPoolSize(v int32) {
 	x.xxx_hidden_PoolSize = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
 }
 
 func (x *DrawQuoteResponse) HasQuote() bool {
@@ -106,18 +90,11 @@ func (x *DrawQuoteResponse) HasQuote() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
 }
 
-func (x *DrawQuoteResponse) HasAuthor() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
-}
-
 func (x *DrawQuoteResponse) HasPoolSize() bool {
 	if x == nil {
 		return false
 	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
 }
 
 func (x *DrawQuoteResponse) ClearQuote() {
@@ -125,24 +102,17 @@ func (x *DrawQuoteResponse) ClearQuote() {
 	x.xxx_hidden_Quote = nil
 }
 
-func (x *DrawQuoteResponse) ClearAuthor() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
-	x.xxx_hidden_Author = nil
-}
-
 func (x *DrawQuoteResponse) ClearPoolSize() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
 	x.xxx_hidden_PoolSize = 0
 }
 
 type DrawQuoteResponse_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// Inspiring quotation text.
+	// The inspiring quotation text.
 	Quote *string
-	// Attribution author of the quotation.
-	Author *string
-	// Total number of quotes in the matching lottery pool.
+	// Total number of quotes in the pool.
 	PoolSize *int32
 }
 
@@ -151,15 +121,11 @@ func (b0 DrawQuoteResponse_builder) Build() *DrawQuoteResponse {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Quote != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
 		x.xxx_hidden_Quote = b.Quote
 	}
-	if b.Author != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
-		x.xxx_hidden_Author = b.Author
-	}
 	if b.PoolSize != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
 		x.xxx_hidden_PoolSize = *b.PoolSize
 	}
 	return m0
@@ -169,11 +135,10 @@ var File_inspire_draw_quote_draw_quote_response_proto protoreflect.FileDescripto
 
 const file_inspire_draw_quote_draw_quote_response_proto_rawDesc = "" +
 	"\n" +
-	",inspire/draw_quote/draw_quote_response.proto\x12\ainspire\"^\n" +
+	",inspire/draw_quote/draw_quote_response.proto\x12\ainspire\"F\n" +
 	"\x11DrawQuoteResponse\x12\x14\n" +
-	"\x05quote\x18\x01 \x01(\tR\x05quote\x12\x16\n" +
-	"\x06author\x18\x02 \x01(\tR\x06author\x12\x1b\n" +
-	"\tpool_size\x18\x03 \x01(\x05R\bpoolSizeB\x9d\x01\n" +
+	"\x05quote\x18\x01 \x01(\tR\x05quote\x12\x1b\n" +
+	"\tpool_size\x18\x02 \x01(\x05R\bpoolSizeB\x9d\x01\n" +
 	"\vcom.inspireB\x16DrawQuoteResponseProtoP\x01Z5laravel-go-grpc-sample/genproto/go/inspire/draw_quote\xa2\x02\x03IXX\xaa\x02\aInspire\xca\x02\aInspire\xe2\x02\x13Inspire\\GPBMetadata\xea\x02\aInspire\x92\x03\x02 \x02b\beditionsp\xe9\a"
 
 var file_inspire_draw_quote_draw_quote_response_proto_msgTypes = make([]protoimpl.MessageInfo, 1)

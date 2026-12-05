@@ -12,11 +12,7 @@ import (
 func TestPool_Draw(t *testing.T) {
 	t.Parallel()
 
-	custom := []quotes.Quote{
-		{Text: "First", Author: "Alice"},
-		{Text: "Second", Author: "Bob"},
-		{Text: "Third", Author: "Carol"},
-	}
+	custom := []string{"First", "Second", "Third"}
 
 	tests := []struct {
 		name      string
@@ -49,9 +45,7 @@ func TestPool_Draw(t *testing.T) {
 
 			q1, sz1, err := pool.Draw(tt.seed)
 			require.NoError(t, err)
-			require.NotNil(t, q1)
-			assert.NotEmpty(t, q1.Text)
-			assert.NotEmpty(t, q1.Author)
+			assert.NotEmpty(t, q1)
 			assert.GreaterOrEqual(t, sz1, tt.wantMinSz)
 
 			if tt.seed != 0 {

@@ -13,7 +13,6 @@ import (
 // drawQuotePayload mirrors the Connect JSON response for DrawQuote.
 type drawQuotePayload struct {
 	Quote    string `json:"quote"`
-	Author   string `json:"author"`
 	PoolSize int32  `json:"poolSize"`
 }
 

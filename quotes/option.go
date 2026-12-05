@@ -6,7 +6,7 @@ import "slices"
 type Option func(*defaultPool)
 
 // WithQuotes overrides the default Laravel quote pool.
-func WithQuotes(entries []Quote) Option {
+func WithQuotes(entries []string) Option {
 	return func(p *defaultPool) {
 		p.quotes = slices.Clone(entries)
 	}
