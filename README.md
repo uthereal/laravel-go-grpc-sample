@@ -7,8 +7,10 @@
 - `bootstrap/`: wires `Routes.Bare` and registers `grpc.New()`.
 - `proto/`: Protobuf Edition 2024 schemas and Buf v2 config (`buf.yaml`, `buf.gen.yaml`, `buf.lock`).
 - `genproto/go/`: generated Go Protobuf and ConnectRPC stubs.
-- `quotes/`: domain package for parsing and drawing quotes with an optional deterministic seed.
-- `rpc/inspire_service/`: thin ConnectRPC handler implementing `InspireServiceHandler`.
+- `models/`: application domain models (`User`).
+- `policies/`: Laravel authorization policies (`policies.DrawQuote`).
+- `quotes/`: domain package for drawing quotes with an optional deterministic seed.
+- `rpc/inspire_service/`: thin ConnectRPC handler with `auth.Authorize` and `validation.Validate`.
 - `routes/api.go`: mounts `InspireService` on Laravel's router with `router.New` and `interceptor.New`.
 
 ## Requirements

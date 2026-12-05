@@ -7,9 +7,11 @@ import (
 	"connectrpc.com/connect"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.laravel.com/auth"
 	"go.laravel.com/web"
 
 	"laravel-go-grpc-sample/genproto/go/inspire/draw_quote"
+	"laravel-go-grpc-sample/models"
 	"laravel-go-grpc-sample/quotes"
 	"laravel-go-grpc-sample/rpc/inspire_service"
 )
@@ -28,37 +30,69 @@ func TestNew(t *testing.T) {
 func TestHandler_DrawQuote(t *testing.T) {
 	t.Parallel()
 
-	seed := int64(42)
 	pool := stubPool{
 		quote: "Simplicity is the ultimate sophistication. - Leonardo da Vinci",
 		size:  20,
 	}
 
-	t.Run("returns quote from pool", func(t *testing.T) {
-		t.Parallel()
+	tests := []struct {
+		name string
+		seed *int64
+	}{
+		{
+			name: "guest caller with omitted seed succeeds",
+		},
+		{
+			name: "guest caller with valid seed succeeds",
+			seed: new(int64(42)),
+		},
+	}
 
-		h, err := inspire_service.New(pool)
-		require.NoError(t, err)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
 
-		req := connect.NewRequest(
-			draw_quote.DrawQuoteRequest_builder{Seed: &seed}.Build(),
-		)
-		res, err := h.DrawQuote(t.Context(), req)
-		require.NoError(t, err)
-		assert.Equal(t, pool.quote, res.Msg.GetQuote())
-		assert.Equal(t, int32(20), res.Msg.GetPoolSize())
-	})
+			h, err := inspire_service.New(pool)
+			require.NoError(t, err)
+
+			req := connect.NewRequest(
+				draw_quote.DrawQuoteRequest_builder{Seed: tt.seed}.Build(),
+			)
+			res, err := h.DrawQuote(t.Context(), req)
+			require.NoError(t, err)
+			assert.Equal(t, pool.quote, res.Msg.GetQuote())
+			assert.Equal(t, int32(20), res.Msg.GetPoolSize())
+		})
+	}
 
 	errTests := []struct {
 		name       string
 		pool       quotes.Pool
-		wantErr    error
+		user       *models.User
+		seed       *int64
 		wantStatus int
 	}{
 		{
+			name:       "authenticated user is denied with 403",
+			pool:       pool,
+			user:       &models.User{ID: 1},
+			wantStatus: http.StatusForbidden,
+		},
+		{
+			name:       "seed below 1 fails validation with 422",
+			pool:       pool,
+			seed:       new(int64(0)),
+			wantStatus: http.StatusUnprocessableEntity,
+		},
+		{
+			name:       "seed above 100 fails validation with 422",
+			pool:       pool,
+			seed:       new(int64(101)),
+			wantStatus: http.StatusUnprocessableEntity,
+		},
+		{
 			name:       "empty pool returns 500",
 			pool:       stubPool{err: quotes.ErrEmptyPool},
-			wantErr:    quotes.ErrEmptyPool,
 			wantStatus: http.StatusInternalServerError,
 		},
 	}
@@ -70,14 +104,36 @@ func TestHandler_DrawQuote(t *testing.T) {
 			h, err := inspire_service.New(tt.pool)
 			require.NoError(t, err)
 
-			req := connect.NewRequest(&draw_quote.DrawQuoteRequest{})
-			_, err = h.DrawQuote(t.Context(), req)
-			require.Error(t, err)
-			assert.ErrorIs(t, err, tt.wantErr)
+			ctx := t.Context()
+			if tt.user != nil {
+				ctx = auth.WithUser(ctx, tt.user)
+			}
 
-			var webErr *web.Error
-			require.ErrorAs(t, err, &webErr)
-			assert.Equal(t, tt.wantStatus, webErr.Status)
+			req := connect.NewRequest(
+				draw_quote.DrawQuoteRequest_builder{Seed: tt.seed}.Build(),
+			)
+			_, err = h.DrawQuote(ctx, req)
+			require.Error(t, err)
+
+			var coded interface{ StatusCode() int }
+			require.ErrorAs(t, err, &coded)
+			assert.Equal(t, tt.wantStatus, coded.StatusCode())
 		})
 	}
+
+	t.Run("empty pool wraps ErrEmptyPool", func(t *testing.T) {
+		t.Parallel()
+
+		h, err := inspire_service.New(stubPool{err: quotes.ErrEmptyPool})
+		require.NoError(t, err)
+
+		_, err = h.DrawQuote(
+			t.Context(), connect.NewRequest(&draw_quote.DrawQuoteRequest{}),
+		)
+		require.ErrorIs(t, err, quotes.ErrEmptyPool)
+
+		var webErr *web.Error
+		require.ErrorAs(t, err, &webErr)
+		assert.Equal(t, http.StatusInternalServerError, webErr.Status)
+	})
 }

@@ -12,10 +12,14 @@ import (
 	"net/http"
 
 	"connectrpc.com/connect"
+	"go.laravel.com/auth"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
 	"laravel-go-grpc-sample/genproto/go/inspire/draw_quote"
 	"laravel-go-grpc-sample/genproto/go/inspire/inspireconnect"
+	"laravel-go-grpc-sample/policies"
 	"laravel-go-grpc-sample/quotes"
 )
 
@@ -27,6 +31,18 @@ type defaultHandler struct {
 	pool quotes.Pool
 }
 
+// drawQuoteInput validates incoming DrawQuoteRequest fields with Laravel rules.
+type drawQuoteInput struct {
+	Seed *int64 `json:"seed"`
+}
+
+// Rules binds Laravel validation rules to drawQuoteInput fields.
+func (f *drawQuoteInput) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Seed, rule.Between(1, 100)),
+	)
+}
+
 // New constructs an InspireServiceHandler backed by pool.
 func New(pool quotes.Pool) (inspireconnect.InspireServiceHandler, error) {
 	if pool == nil {
@@ -35,10 +51,30 @@ func New(pool quotes.Pool) (inspireconnect.InspireServiceHandler, error) {
 	return &defaultHandler{pool: pool}, nil
 }
 
-// DrawQuote draws a quote from the pool using an optional deterministic seed.
+// DrawQuote authorizes guest callers, validates optional seed, and draws a
+// quote from the pool.
 func (h *defaultHandler) DrawQuote(
-	_ context.Context, req *connect.Request[draw_quote.DrawQuoteRequest],
+	ctx context.Context, req *connect.Request[draw_quote.DrawQuoteRequest],
 ) (*connect.Response[draw_quote.DrawQuoteResponse], error) {
+	if err := auth.Authorize(ctx, policies.DrawQuote()); err != nil {
+		return nil, err
+	}
+
+	var in drawQuoteInput
+	if req.Msg.HasSeed() {
+		in.Seed = new(req.Msg.GetSeed())
+	}
+	errs, err := validation.Validate(ctx, &in)
+	if err != nil {
+		return nil, err
+	}
+	if len(errs) > 0 {
+		return nil, &web.Error{
+			Status:  http.StatusUnprocessableEntity,
+			Message: errs[0].Message,
+		}
+	}
+
 	quote, total, err := h.pool.Draw(req.Msg.GetSeed())
 	if err != nil {
 		return nil, &web.Error{

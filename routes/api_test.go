@@ -39,6 +39,12 @@ func TestAPI(t *testing.T) {
 		wantText string
 	}{
 		{
+			name:     "rejects out-of-range seed with invalid_argument",
+			body:     `{"seed":"101"}`,
+			wantCode: http.StatusBadRequest,
+			wantText: `"code":"invalid_argument"`,
+		},
+		{
 			name:     "rejects malformed JSON payload",
 			body:     `{bad-json`,
 			wantCode: http.StatusBadRequest,
