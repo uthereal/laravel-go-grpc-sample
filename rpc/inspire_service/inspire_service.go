@@ -8,6 +8,7 @@ package inspire_service
 
 import (
 	"context"
+	"errors"
 	"net/http"
 
 	"connectrpc.com/connect"
@@ -17,6 +18,14 @@ import (
 	"laravel-go-grpc-sample/genproto/go/inspire/inspireconnect"
 	"laravel-go-grpc-sample/quotes"
 )
+
+// ErrNilPool indicates that a nil quotes.Pool was passed to New.
+var ErrNilPool = errors.New("quote pool cannot be nil")
+
+// defaultHandler implements inspireconnect.InspireServiceHandler.
+type defaultHandler struct {
+	pool quotes.Pool
+}
 
 // New constructs an InspireServiceHandler backed by pool.
 func New(pool quotes.Pool) (inspireconnect.InspireServiceHandler, error) {
@@ -39,11 +48,10 @@ func (h *defaultHandler) DrawQuote(
 		}
 	}
 
-	poolSize := int32(total)
 	msg := draw_quote.DrawQuoteResponse_builder{
 		Quote:    &selected.Text,
 		Author:   &selected.Author,
-		PoolSize: &poolSize,
+		PoolSize: new(int32(total)),
 	}.Build()
 	return connect.NewResponse(msg), nil
 }
