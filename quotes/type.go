@@ -10,7 +10,7 @@ type Quote struct {
 type Pool interface {
 	// Draw selects a quote and returns it along with the total pool size.
 	// A non-zero seed produces deterministic selection.
-	Draw(seed int64) (Quote, int, error)
+	Draw(seed int64) (quote *Quote, total int, err error)
 }
 
 // defaultPool implements Pool over an in-memory slice of quotes.

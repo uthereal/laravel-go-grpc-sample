@@ -30,7 +30,7 @@ func TestHandler_DrawQuote(t *testing.T) {
 
 	seed := int64(42)
 	pool := stubPool{
-		quote: quotes.Quote{
+		quote: &quotes.Quote{
 			Text:   "Simplicity is the ultimate sophistication.",
 			Author: "Leonardo da Vinci",
 		},

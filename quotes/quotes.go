@@ -27,10 +27,12 @@ func New(opts ...Option) Pool {
 }
 
 // Draw selects a quote from the pool and returns it with the total pool size.
-func (p *defaultPool) Draw(seed int64) (Quote, int, error) {
+func (p *defaultPool) Draw(
+	seed int64,
+) (quote *Quote, total int, err error) {
 	n := len(p.quotes)
 	if n == 0 {
-		return Quote{}, 0, ErrEmptyPool
+		return nil, 0, ErrEmptyPool
 	}
 
 	var idx int
@@ -40,7 +42,8 @@ func (p *defaultPool) Draw(seed int64) (Quote, int, error) {
 	} else {
 		idx = rand.IntN(n)
 	}
-	return p.quotes[idx], n, nil
+	selected := p.quotes[idx]
+	return &selected, n, nil
 }
 
 // parseQuotes splits Laravel "Quote - Author" entries into Quote values.
