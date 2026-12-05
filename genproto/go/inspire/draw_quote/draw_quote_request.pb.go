@@ -23,7 +23,7 @@ const (
 // DrawQuoteRequest requests an inspiring quote from the quote lottery pool.
 type DrawQuoteRequest struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Topic       *string                `protobuf:"bytes,1,opt,name=topic"`
+	xxx_hidden_Seed        int64                  `protobuf:"varint,1,opt,name=seed"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -55,47 +55,44 @@ func (x *DrawQuoteRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-func (x *DrawQuoteRequest) GetTopic() string {
+func (x *DrawQuoteRequest) GetSeed() int64 {
 	if x != nil {
-		if x.xxx_hidden_Topic != nil {
-			return *x.xxx_hidden_Topic
-		}
-		return ""
+		return x.xxx_hidden_Seed
 	}
-	return ""
+	return 0
 }
 
-func (x *DrawQuoteRequest) SetTopic(v string) {
-	x.xxx_hidden_Topic = &v
+func (x *DrawQuoteRequest) SetSeed(v int64) {
+	x.xxx_hidden_Seed = v
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
 }
 
-func (x *DrawQuoteRequest) HasTopic() bool {
+func (x *DrawQuoteRequest) HasSeed() bool {
 	if x == nil {
 		return false
 	}
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
 }
 
-func (x *DrawQuoteRequest) ClearTopic() {
+func (x *DrawQuoteRequest) ClearSeed() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
-	x.xxx_hidden_Topic = nil
+	x.xxx_hidden_Seed = 0
 }
 
 type DrawQuoteRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// Optional case-insensitive topic substring filter.
-	Topic *string
+	// Optional non-zero seed for deterministic quote selection.
+	Seed *int64
 }
 
 func (b0 DrawQuoteRequest_builder) Build() *DrawQuoteRequest {
 	m0 := &DrawQuoteRequest{}
 	b, x := &b0, m0
 	_, _ = b, x
-	if b.Topic != nil {
+	if b.Seed != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
-		x.xxx_hidden_Topic = b.Topic
+		x.xxx_hidden_Seed = *b.Seed
 	}
 	return m0
 }
@@ -104,9 +101,9 @@ var File_inspire_draw_quote_draw_quote_request_proto protoreflect.FileDescriptor
 
 const file_inspire_draw_quote_draw_quote_request_proto_rawDesc = "" +
 	"\n" +
-	"+inspire/draw_quote/draw_quote_request.proto\x12\ainspire\"(\n" +
-	"\x10DrawQuoteRequest\x12\x14\n" +
-	"\x05topic\x18\x01 \x01(\tR\x05topicB\x9c\x01\n" +
+	"+inspire/draw_quote/draw_quote_request.proto\x12\ainspire\"&\n" +
+	"\x10DrawQuoteRequest\x12\x12\n" +
+	"\x04seed\x18\x01 \x01(\x03R\x04seedB\x9c\x01\n" +
 	"\vcom.inspireB\x15DrawQuoteRequestProtoP\x01Z5laravel-go-grpc-sample/genproto/go/inspire/draw_quote\xa2\x02\x03IXX\xaa\x02\aInspire\xca\x02\aInspire\xe2\x02\x13Inspire\\GPBMetadata\xea\x02\aInspire\x92\x03\x02 \x02b\beditionsp\xe9\a"
 
 var file_inspire_draw_quote_draw_quote_request_proto_msgTypes = make([]protoimpl.MessageInfo, 1)

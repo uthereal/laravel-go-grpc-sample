@@ -14,43 +14,27 @@ func TestInspireService_DrawQuote(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
-		name       string
-		method     string
-		body       any
-		wantAuthor string
-		wantMinSz  int32
+		name      string
+		method    string
+		body      map[string]any
+		wantMinSz int32
 	}{
 		{
-			name:      "post draws quote from full pool",
+			name:      "post draws quote with default random selection",
 			method:    http.MethodPost,
 			body:      map[string]any{},
 			wantMinSz: 20,
 		},
 		{
-			name:       "post filters quote by topic",
-			method:     http.MethodPost,
-			body:       map[string]any{"topic": "simplicity"},
-			wantAuthor: "Leonardo da Vinci",
-			wantMinSz:  1,
+			name:      "post draws deterministic quote with seed",
+			method:    http.MethodPost,
+			body:      map[string]any{"seed": "42"},
+			wantMinSz: 20,
 		},
 		{
 			name:      "get works for idempotent no-side-effects rpc",
 			method:    http.MethodGet,
 			wantMinSz: 20,
-		},
-	}
-
-	errTests := []struct {
-		name     string
-		body     map[string]any
-		wantCode int
-		wantErr  string
-	}{
-		{
-			name:     "unknown topic returns connect not_found",
-			body:     map[string]any{"topic": "unknown-topic-999"},
-			wantCode: http.StatusNotFound,
-			wantErr:  "not_found",
 		},
 	}
 
@@ -70,26 +54,17 @@ func TestInspireService_DrawQuote(t *testing.T) {
 				return
 			}
 
-			res := client.PostJSON(endpoint, tt.body).AssertOK()
-			payload := res.JSON[drawQuotePayload]()
-			assert.NotEmpty(t, payload.Quote)
-			assert.NotEmpty(t, payload.Author)
-			assert.GreaterOrEqual(t, payload.PoolSize, tt.wantMinSz)
-			if tt.wantAuthor != "" {
-				assert.Equal(t, tt.wantAuthor, payload.Author)
+			res1 := client.PostJSON(endpoint, tt.body).AssertOK()
+			p1 := res1.JSON[drawQuotePayload]()
+			assert.NotEmpty(t, p1.Quote)
+			assert.NotEmpty(t, p1.Author)
+			assert.GreaterOrEqual(t, p1.PoolSize, tt.wantMinSz)
+
+			if _, hasSeed := tt.body["seed"]; hasSeed {
+				res2 := client.PostJSON(endpoint, tt.body).AssertOK()
+				p2 := res2.JSON[drawQuotePayload]()
+				assert.Equal(t, p1, p2)
 			}
-		})
-	}
-
-	for _, tt := range errTests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			client := sampletests.New(t)
-			const endpoint = "/inspire.InspireService/DrawQuote"
-
-			client.PostJSON(endpoint, tt.body).
-				AssertStatus(tt.wantCode).
-				AssertJSONPath("code", tt.wantErr)
 		})
 	}
 }
