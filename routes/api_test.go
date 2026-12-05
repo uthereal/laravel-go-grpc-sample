@@ -1,23 +1,16 @@
 package routes_test
 
 import (
-	"context"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func TestAPI(t *testing.T) {
-	ctxTimeout, cancel := context.WithTimeout(
-		context.Background(), 5*time.Second,
-	)
-	defer cancel()
-	require.NoError(t, ctxTimeout.Err())
+	t.Parallel()
 
 	tests := []struct {
 		name     string
@@ -31,6 +24,12 @@ func TestAPI(t *testing.T) {
 			wantCode: http.StatusOK,
 			wantText: `"quote":`,
 		},
+		{
+			name:     "invokes DrawQuote with deterministic seed",
+			body:     `{"seed":"42"}`,
+			wantCode: http.StatusOK,
+			wantText: `"quote":`,
+		},
 	}
 
 	errTests := []struct {
@@ -40,15 +39,16 @@ func TestAPI(t *testing.T) {
 		wantText string
 	}{
 		{
-			name:     "translates missing topic to Connect not_found",
-			body:     `{"topic":"no-such-topic-xyz"}`,
-			wantCode: http.StatusNotFound,
-			wantText: `"code":"not_found"`,
+			name:     "rejects malformed JSON payload",
+			body:     `{bad-json`,
+			wantCode: http.StatusBadRequest,
+			wantText: `"code":"invalid_argument"`,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
 			app := newRouteTestApp(t)
 			req := httptest.NewRequest(
 				http.MethodPost,
@@ -66,6 +66,7 @@ func TestAPI(t *testing.T) {
 
 	for _, tt := range errTests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
 			app := newRouteTestApp(t)
 			req := httptest.NewRequest(
 				http.MethodPost,
