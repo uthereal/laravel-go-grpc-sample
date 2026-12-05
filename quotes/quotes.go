@@ -9,6 +9,7 @@
 package quotes
 
 import (
+	"cmp"
 	"math/rand/v2"
 	"strings"
 
@@ -35,14 +36,8 @@ func (p *defaultPool) Draw(
 		return nil, 0, ErrEmptyPool
 	}
 
-	var idx int
-	if seed != 0 {
-		rng := rand.New(rand.NewPCG(uint64(seed), uint64(seed)))
-		idx = rng.IntN(n)
-	} else {
-		idx = rand.IntN(n)
-	}
-	selected := p.quotes[idx]
+	s := cmp.Or(uint64(seed), rand.Uint64())
+	selected := p.quotes[rand.New(rand.NewPCG(s, s)).IntN(n)]
 	return &selected, n, nil
 }
 
