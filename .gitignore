@@ -1,4 +1,6 @@
 .env
+.idea/
+.DS_Store
 /laravel-go-grpc-sample
 /storage/*.log
 .task/
