@@ -33,11 +33,19 @@ func TestAPI(t *testing.T) {
 	}
 
 	errTests := []struct {
-		name     string
-		body     string
-		wantCode int
-		wantText string
+		name       string
+		body       string
+		authHeader string
+		wantCode   int
+		wantText   string
 	}{
+		{
+			name:       "denies authenticated caller with permission_denied",
+			body:       `{}`,
+			authHeader: "Bearer demo-token",
+			wantCode:   http.StatusForbidden,
+			wantText:   `"code":"permission_denied"`,
+		},
 		{
 			name:     "rejects out-of-range seed with invalid_argument",
 			body:     `{"seed":"101"}`,
@@ -80,6 +88,9 @@ func TestAPI(t *testing.T) {
 				strings.NewReader(tt.body),
 			)
 			req.Header.Set("Content-Type", "application/json")
+			if tt.authHeader != "" {
+				req.Header.Set("Authorization", tt.authHeader)
+			}
 			rec := httptest.NewRecorder()
 			app.ServeHTTP(rec, req)
 

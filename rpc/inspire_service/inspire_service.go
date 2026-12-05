@@ -31,18 +31,6 @@ type defaultHandler struct {
 	pool quotes.Pool
 }
 
-// drawQuoteInput validates incoming DrawQuoteRequest fields with Laravel rules.
-type drawQuoteInput struct {
-	Seed *int64 `json:"seed"`
-}
-
-// Rules binds Laravel validation rules to drawQuoteInput fields.
-func (f *drawQuoteInput) Rules() validation.Rules {
-	return validation.For(f,
-		rule.Field(&f.Seed, rule.Between(1, 100)),
-	)
-}
-
 // New constructs an InspireServiceHandler backed by pool.
 func New(pool quotes.Pool) (inspireconnect.InspireServiceHandler, error) {
 	if pool == nil {
@@ -60,18 +48,24 @@ func (h *defaultHandler) DrawQuote(
 		return nil, err
 	}
 
-	var in drawQuoteInput
+	in := struct {
+		Seed *int64 `json:"seed"`
+	}{}
 	if req.Msg.HasSeed() {
 		in.Seed = new(req.Msg.GetSeed())
 	}
-	errs, err := validation.Validate(ctx, &in)
+
+	errs, err := validation.Validate(
+		ctx, &in,
+		rule.Field(&in.Seed, rule.Between(1, 100)),
+	)
 	if err != nil {
 		return nil, err
 	}
 	if len(errs) > 0 {
 		return nil, &web.Error{
 			Status:  http.StatusUnprocessableEntity,
-			Message: errs[0].Message,
+			Message: errs[0].Messages[0],
 		}
 	}
 

@@ -4,10 +4,13 @@ import (
 	"connectrpc.com/connect"
 	"github.com/uthereal/laravel-go-grpc/pkg/interceptor"
 	"github.com/uthereal/laravel-go-grpc/pkg/router"
+	"go.laravel.com/auth"
 	"go.laravel.com/config"
 	"go.laravel.com/routing"
+	"go.laravel.com/web"
 
 	"laravel-go-grpc-sample/genproto/go/inspire/inspireconnect"
+	"laravel-go-grpc-sample/models"
 	"laravel-go-grpc-sample/quotes"
 	"laravel-go-grpc-sample/rpc/inspire_service"
 )
@@ -24,7 +27,10 @@ func API(route *routing.Router, _ *config.Config) {
 		connect.WithInterceptors(interceptor.New()),
 	)
 
-	rpcRouter, err := router.New(route)
+	rpcRouter, err := router.New(
+		route,
+		router.WithMiddleware(web.MiddlewareFunc(attachUser)),
+	)
 	if err != nil {
 		panic(err)
 	}
@@ -34,4 +40,15 @@ func API(route *routing.Router, _ *config.Config) {
 	}); err != nil {
 		panic(err)
 	}
+}
+
+// attachUser binds a demo User when an Authorization header is present, or a
+// nil *models.User for unauthenticated guests so GuestAbility policies run.
+func attachUser(r *web.Request, next web.Next) *web.Response {
+	var user *models.User
+	if r.Header.Get("Authorization") != "" {
+		user = &models.User{ID: 1}
+	}
+	r.Request = r.Request.WithContext(auth.WithUser(r.Request.Context(), user))
+	return next(r)
 }

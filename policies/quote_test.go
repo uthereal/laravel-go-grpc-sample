@@ -16,7 +16,8 @@ func TestDrawQuote(t *testing.T) {
 
 	t.Run("allows unauthenticated guest", func(t *testing.T) {
 		t.Parallel()
-		err := auth.Authorize(t.Context(), policies.DrawQuote())
+		ctx := auth.WithUser(t.Context(), (*models.User)(nil))
+		err := auth.Authorize(ctx, policies.DrawQuote())
 		assert.NoError(t, err)
 	})
 

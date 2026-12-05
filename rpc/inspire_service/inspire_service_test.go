@@ -55,10 +55,11 @@ func TestHandler_DrawQuote(t *testing.T) {
 			h, err := inspire_service.New(pool)
 			require.NoError(t, err)
 
+			ctx := auth.WithUser(t.Context(), (*models.User)(nil))
 			req := connect.NewRequest(
 				draw_quote.DrawQuoteRequest_builder{Seed: tt.seed}.Build(),
 			)
-			res, err := h.DrawQuote(t.Context(), req)
+			res, err := h.DrawQuote(ctx, req)
 			require.NoError(t, err)
 			assert.Equal(t, pool.quote, res.Msg.GetQuote())
 			assert.Equal(t, int32(20), res.Msg.GetPoolSize())
@@ -104,11 +105,7 @@ func TestHandler_DrawQuote(t *testing.T) {
 			h, err := inspire_service.New(tt.pool)
 			require.NoError(t, err)
 
-			ctx := t.Context()
-			if tt.user != nil {
-				ctx = auth.WithUser(ctx, tt.user)
-			}
-
+			ctx := auth.WithUser(t.Context(), tt.user)
 			req := connect.NewRequest(
 				draw_quote.DrawQuoteRequest_builder{Seed: tt.seed}.Build(),
 			)
@@ -127,8 +124,9 @@ func TestHandler_DrawQuote(t *testing.T) {
 		h, err := inspire_service.New(stubPool{err: quotes.ErrEmptyPool})
 		require.NoError(t, err)
 
+		ctx := auth.WithUser(t.Context(), (*models.User)(nil))
 		_, err = h.DrawQuote(
-			t.Context(), connect.NewRequest(&draw_quote.DrawQuoteRequest{}),
+			ctx, connect.NewRequest(&draw_quote.DrawQuoteRequest{}),
 		)
 		require.ErrorIs(t, err, quotes.ErrEmptyPool)
 
