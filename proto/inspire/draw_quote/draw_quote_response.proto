@@ -1,0 +1,17 @@
+edition = "2024";
+
+package inspire;
+
+option features.utf8_validation = VERIFY;
+
+// DrawQuoteResponse returns the drawn inspiring quote and pool metadata.
+message DrawQuoteResponse {
+  // Inspiring quotation text.
+  string quote = 1;
+
+  // Attribution author of the quotation.
+  string author = 2;
+
+  // Total number of quotes in the matching lottery pool.
+  int32 pool_size = 3;
+}

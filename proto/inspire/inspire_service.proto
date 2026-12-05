@@ -1,0 +1,16 @@
+edition = "2024";
+
+package inspire;
+
+import "inspire/draw_quote/draw_quote_request.proto";
+import "inspire/draw_quote/draw_quote_response.proto";
+
+option features.utf8_validation = VERIFY;
+
+// InspireService provides inspiring quote lottery RPC endpoints.
+service InspireService {
+  // DrawQuote draws an inspiring quote from the quote pool.
+  rpc DrawQuote(DrawQuoteRequest) returns (DrawQuoteResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}

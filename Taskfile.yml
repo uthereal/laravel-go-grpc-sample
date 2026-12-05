@@ -1,0 +1,37 @@
+version: "3"
+
+tasks:
+  proto:generate:
+    desc: Generate Go Protobuf/ConnectRPC stubs and TypeScript browser clients
+    cmds:
+      - go run . proto:generate --ts
+
+  proto:generate:go:
+    desc: Generate Go Protobuf/ConnectRPC stubs only
+    cmds:
+      - go run . proto:generate
+
+  build:frontend:
+    desc: Type-check TypeScript and build Vite frontend assets
+    cmds:
+      - npm run types:check
+      - npm run build
+
+  test:
+    desc: Run all Go unit and feature tests with the race detector
+    cmds:
+      - go test -race -v ./...
+
+  vet:
+    desc: Run go vet across all packages
+    cmds:
+      - go vet ./...
+
+  serve:
+    desc: Start the Laravel Go HTTP server
+    cmds:
+      - go run .
+
+  default:
+    cmds:
+      - task --list

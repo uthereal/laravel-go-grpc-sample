@@ -1,0 +1,8 @@
+.env
+/laravel-go-grpc-sample
+/node_modules/
+/public/build/
+/public/hot
+/storage/*.log
+*.test
+*.out

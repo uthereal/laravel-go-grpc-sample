@@ -1,0 +1,11 @@
+edition = "2024";
+
+package inspire;
+
+option features.utf8_validation = VERIFY;
+
+// DrawQuoteRequest requests an inspiring quote from the quote lottery pool.
+message DrawQuoteRequest {
+  // Optional case-insensitive topic substring filter.
+  string topic = 1;
+}
