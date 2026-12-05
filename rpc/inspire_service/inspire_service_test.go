@@ -1,7 +1,6 @@
 package inspire_service_test
 
 import (
-	"context"
 	"net/http"
 	"testing"
 
@@ -59,29 +58,12 @@ func TestHandler_DrawQuote(t *testing.T) {
 	errTests := []struct {
 		name       string
 		pool       quotes.Pool
-		req        *connect.Request[draw_quote.DrawQuoteRequest]
-		cancelCtx  bool
 		wantErr    error
 		wantStatus int
 	}{
 		{
-			name:      "canceled context returns context.Canceled",
-			pool:      pool,
-			req:       connect.NewRequest(&draw_quote.DrawQuoteRequest{}),
-			cancelCtx: true,
-			wantErr:   context.Canceled,
-		},
-		{
-			name:       "nil request returns 400",
-			pool:       pool,
-			req:        nil,
-			wantErr:    inspire_service.ErrNilRequest,
-			wantStatus: http.StatusBadRequest,
-		},
-		{
 			name:       "empty pool returns 500",
 			pool:       stubPool{err: quotes.ErrEmptyPool},
-			req:        connect.NewRequest(&draw_quote.DrawQuoteRequest{}),
 			wantErr:    quotes.ErrEmptyPool,
 			wantStatus: http.StatusInternalServerError,
 		},
@@ -94,21 +76,14 @@ func TestHandler_DrawQuote(t *testing.T) {
 			h, err := inspire_service.New(tt.pool)
 			require.NoError(t, err)
 
-			ctx := t.Context()
-			if tt.cancelCtx {
-				var cancel context.CancelFunc
-				ctx, cancel = context.WithCancel(ctx)
-				cancel()
-			}
-
-			_, err = h.DrawQuote(ctx, tt.req)
+			req := connect.NewRequest(&draw_quote.DrawQuoteRequest{})
+			_, err = h.DrawQuote(t.Context(), req)
 			require.Error(t, err)
 			assert.ErrorIs(t, err, tt.wantErr)
-			if tt.wantStatus != 0 {
-				var webErr *web.Error
-				require.ErrorAs(t, err, &webErr)
-				assert.Equal(t, tt.wantStatus, webErr.Status)
-			}
+
+			var webErr *web.Error
+			require.ErrorAs(t, err, &webErr)
+			assert.Equal(t, tt.wantStatus, webErr.Status)
 		})
 	}
 }

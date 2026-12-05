@@ -28,19 +28,8 @@ func New(pool quotes.Pool) (inspireconnect.InspireServiceHandler, error) {
 
 // DrawQuote draws a quote from the pool using an optional deterministic seed.
 func (h *defaultHandler) DrawQuote(
-	ctx context.Context, req *connect.Request[draw_quote.DrawQuoteRequest],
+	_ context.Context, req *connect.Request[draw_quote.DrawQuoteRequest],
 ) (*connect.Response[draw_quote.DrawQuoteResponse], error) {
-	if ctx.Err() != nil {
-		return nil, ctx.Err()
-	}
-	if req == nil || req.Msg == nil {
-		return nil, &web.Error{
-			Status:  http.StatusBadRequest,
-			Message: ErrNilRequest.Error(),
-			Err:     ErrNilRequest,
-		}
-	}
-
 	selected, total, err := h.pool.Draw(req.Msg.GetSeed())
 	if err != nil {
 		return nil, &web.Error{
