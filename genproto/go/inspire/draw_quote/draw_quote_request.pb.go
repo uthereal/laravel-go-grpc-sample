@@ -82,7 +82,7 @@ func (x *DrawQuoteRequest) ClearSeed() {
 type DrawQuoteRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// Optional non-zero seed for deterministic quote selection.
+	// Optional seed in [1, 100] for deterministic quote selection.
 	Seed *int64
 }
 

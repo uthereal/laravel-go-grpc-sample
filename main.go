@@ -1,7 +1,7 @@
 package main
 
 import (
-	laravel "go.laravel.com"
+	"go.laravel.com"
 
 	"laravel-go-grpc-sample/bootstrap"
 )

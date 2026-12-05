@@ -6,3 +6,6 @@
 .task/
 *.test
 *.out
+node_modules/
+public/build/
+public/hot

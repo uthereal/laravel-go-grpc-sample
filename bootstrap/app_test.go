@@ -27,7 +27,9 @@ func TestOptions(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			opts := bootstrap.Options()
+			assert.NotNil(t, opts.Routes.Web)
 			assert.NotNil(t, opts.Routes.Bare)
+			assert.NotNil(t, opts.Views)
 			assert.Equal(t, tt.wantHealth, opts.Routes.Health)
 			assert.Len(t, opts.Packages, tt.wantPkgs)
 		})

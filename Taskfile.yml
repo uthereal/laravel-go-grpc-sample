@@ -8,14 +8,25 @@ vars:
 
 tasks:
   proto:install:
-    desc: Scaffold proto/buf.yaml and proto/buf.gen.yaml
+    desc: Scaffold proto/buf.yaml and proto/buf.gen.yaml (Go + TS)
     cmds:
-      - go run . proto:install --force
+      - go run . proto:install --protoc-gen-es --force
 
   proto:build:
-    desc: Lint Protobuf schemas and generate Go ConnectRPC stubs
+    desc: Lint Protobuf schemas and generate Go and TypeScript ConnectRPC stubs
     cmds:
       - go run . proto:build
+
+  frontend:build:
+    desc: Type-check and build the Alpine.js frontend bundle
+    cmds:
+      - npm run types:check
+      - npm run build
+
+  frontend:dev:
+    desc: Start the Vite development server
+    cmds:
+      - npm run dev
 
   fmt:
     desc: Format all Go source files with gofmt

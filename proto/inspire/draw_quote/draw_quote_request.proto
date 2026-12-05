@@ -6,6 +6,6 @@ option features.utf8_validation = VERIFY;
 
 // DrawQuoteRequest requests an inspiring quote from the quote lottery pool.
 message DrawQuoteRequest {
-  // Optional non-zero seed for deterministic quote selection.
+  // Optional seed in [1, 100] for deterministic quote selection.
   int64 seed = 1;
 }

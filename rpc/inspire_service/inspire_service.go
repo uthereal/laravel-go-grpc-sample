@@ -23,9 +23,6 @@ import (
 	"laravel-go-grpc-sample/quotes"
 )
 
-// ErrNilPool indicates that a nil quotes.Pool was passed to New.
-var ErrNilPool = errors.New("quote pool cannot be nil")
-
 // defaultHandler implements inspireconnect.InspireServiceHandler.
 type defaultHandler struct {
 	pool quotes.Pool
@@ -34,7 +31,7 @@ type defaultHandler struct {
 // New constructs an InspireServiceHandler backed by pool.
 func New(pool quotes.Pool) (inspireconnect.InspireServiceHandler, error) {
 	if pool == nil {
-		return nil, ErrNilPool
+		return nil, errors.New("quote pool cannot be nil")
 	}
 	return &defaultHandler{pool: pool}, nil
 }
@@ -44,7 +41,8 @@ func New(pool quotes.Pool) (inspireconnect.InspireServiceHandler, error) {
 func (h *defaultHandler) DrawQuote(
 	ctx context.Context, req *connect.Request[draw_quote.DrawQuoteRequest],
 ) (*connect.Response[draw_quote.DrawQuoteResponse], error) {
-	if err := auth.Authorize(ctx, policies.DrawQuote()); err != nil {
+	err := auth.Authorize(ctx, policies.DrawQuote())
+	if err != nil {
 		return nil, err
 	}
 

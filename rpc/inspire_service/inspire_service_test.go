@@ -1,6 +1,7 @@
 package inspire_service_test
 
 import (
+	"errors"
 	"net/http"
 	"testing"
 
@@ -24,7 +25,7 @@ func TestNew(t *testing.T) {
 	assert.NotNil(t, h)
 
 	_, err = inspire_service.New(nil)
-	assert.ErrorIs(t, err, inspire_service.ErrNilPool)
+	assert.ErrorContains(t, err, "quote pool cannot be nil")
 }
 
 func TestHandler_DrawQuote(t *testing.T) {
@@ -112,8 +113,12 @@ func TestHandler_DrawQuote(t *testing.T) {
 			_, err = h.DrawQuote(ctx, req)
 			require.Error(t, err)
 
-			var coded interface{ StatusCode() int }
-			require.ErrorAs(t, err, &coded)
+			type statusCoder interface {
+				error
+				StatusCode() int
+			}
+			coded, ok := errors.AsType[statusCoder](err)
+			require.True(t, ok)
 			assert.Equal(t, tt.wantStatus, coded.StatusCode())
 		})
 	}
@@ -130,8 +135,8 @@ func TestHandler_DrawQuote(t *testing.T) {
 		)
 		require.ErrorIs(t, err, quotes.ErrEmptyPool)
 
-		var webErr *web.Error
-		require.ErrorAs(t, err, &webErr)
+		webErr, ok := errors.AsType[*web.Error](err)
+		require.True(t, ok)
 		assert.Equal(t, http.StatusInternalServerError, webErr.Status)
 	})
 }

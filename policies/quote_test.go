@@ -1,6 +1,7 @@
 package policies_test
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -14,23 +15,35 @@ import (
 func TestDrawQuote(t *testing.T) {
 	t.Parallel()
 
-	t.Run("allows unauthenticated guest", func(t *testing.T) {
-		t.Parallel()
-		ctx := auth.WithUser(t.Context(), (*models.User)(nil))
-		err := auth.Authorize(ctx, policies.DrawQuote())
-		assert.NoError(t, err)
-	})
+	tests := []struct {
+		name       string
+		user       *models.User
+		wantDenial string
+	}{
+		{
+			name: "allows unauthenticated guest",
+		},
+		{
+			name:       "denies authenticated user",
+			user:       &models.User{ID: 1},
+			wantDenial: "only unauthenticated callers may draw quotes",
+		},
+	}
 
-	t.Run("denies authenticated user", func(t *testing.T) {
-		t.Parallel()
-		ctx := auth.WithUser(t.Context(), &models.User{ID: 1})
-		err := auth.Authorize(ctx, policies.DrawQuote())
-		require.Error(t, err)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
 
-		var denial *auth.Denial
-		require.ErrorAs(t, err, &denial)
-		assert.Equal(
-			t, "only unauthenticated callers may draw quotes", denial.Message,
-		)
-	})
+			ctx := auth.WithUser(t.Context(), tt.user)
+			err := auth.Authorize(ctx, policies.DrawQuote())
+			if tt.wantDenial == "" {
+				assert.NoError(t, err)
+				return
+			}
+
+			denial, ok := errors.AsType[*auth.Denial](err)
+			require.True(t, ok)
+			assert.Equal(t, tt.wantDenial, denial.Message)
+		})
+	}
 }

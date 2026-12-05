@@ -1,3 +1,5 @@
+// Package routes registers the application's browser views and ConnectRPC API
+// endpoints on Laravel's HTTP router.
 package routes
 
 import (
@@ -34,10 +36,11 @@ func API(route *routing.Router, _ *config.Config) {
 	if err != nil {
 		panic(err)
 	}
-	if _, err := rpcRouter.Mount(router.Service{
+	_, err = rpcRouter.Mount(router.Service{
 		Path:    path,
 		Handler: handler,
-	}); err != nil {
+	})
+	if err != nil {
 		panic(err)
 	}
 }
