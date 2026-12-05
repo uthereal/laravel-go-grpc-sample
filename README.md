@@ -22,9 +22,11 @@
 
 ## Getting started
 
-Install the Buf configuration and codegen tools, generate the Go and TypeScript ConnectRPC stubs, build the frontend, and start the server:
+Copy `.env.example` and generate an application key, install the Buf configuration and codegen tools, generate the Go and TypeScript ConnectRPC stubs, build the frontend, and start the server:
 
 ```bash
+cp .env.example .env
+go run . key:generate
 go run . proto:install --protoc-gen-es --install-tools --force
 go run . proto:build
 npm install
@@ -32,18 +34,18 @@ npm run build
 go run . serve
 ```
 
-Open `http://localhost:8000/` in your browser to see a drawn quote that refreshes every 60 seconds.
+Open `http://127.0.0.1:8000/` in your browser to see a drawn quote that refreshes every 60 seconds.
 
 ## Calling the RPC endpoint
 
 ```bash
 # Random quote
-curl -sS -X POST http://localhost:8000/inspire.InspireService/DrawQuote \
+curl -sS -X POST http://127.0.0.1:8000/inspire.InspireService/DrawQuote \
   -H 'Content-Type: application/json' \
   -d '{}'
 
 # Deterministic quote with seed (1..100)
-curl -sS -X POST http://localhost:8000/inspire.InspireService/DrawQuote \
+curl -sS -X POST http://127.0.0.1:8000/inspire.InspireService/DrawQuote \
   -H 'Content-Type: application/json' \
   -d '{"seed":"42"}'
 ```
