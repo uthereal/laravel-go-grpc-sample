@@ -1,4 +1,4 @@
-package feature_test
+package main_test
 
 import (
 	"net/http"
@@ -6,11 +6,19 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"go.laravel.com/laraveltest"
 
-	sampletests "laravel-go-grpc-sample/tests"
+	"laravel-go-grpc-sample/bootstrap"
 )
 
-func TestInspireService_DrawQuote(t *testing.T) {
+func TestApp_Health(t *testing.T) {
+	t.Parallel()
+
+	client := laraveltest.New(t, bootstrap.Options())
+	client.Get("/up").AssertOK()
+}
+
+func TestApp_DrawQuote(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
@@ -41,7 +49,7 @@ func TestInspireService_DrawQuote(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			client := sampletests.New(t)
+			client := laraveltest.New(t, bootstrap.Options())
 			const endpoint = "/inspire.InspireService/DrawQuote"
 
 			if tt.method == http.MethodGet {
@@ -67,38 +75,25 @@ func TestInspireService_DrawQuote(t *testing.T) {
 	}
 }
 
-func TestProtoBuildCommand(t *testing.T) {
+func TestApp_ProtoBuildCommand(t *testing.T) {
 	t.Parallel()
 
-	tests := []struct {
-		name string
-	}{
-		{
-			name: "installs default go config and builds go stubs",
-		},
+	if !hasProtoToolchain() {
+		t.Skip("buf/protoc toolchain not present in PATH")
 	}
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			if !hasProtoToolchain() {
-				t.Skip("buf/protoc toolchain not present in PATH")
-			}
+	client := laraveltest.New(t, bootstrap.Options())
+	base := copyProtoWorkspace(t)
 
-			client := sampletests.New(t)
-			base := copyProtoWorkspace(t)
+	client.Command("proto:install --force --base-path=" + base).
+		AssertSuccessful()
+	client.Command("proto:build --base-path=" + base).
+		AssertSuccessful().
+		AssertErrorOutputContains("Compiled Protobuf schemas")
 
-			client.Command("proto:install --force --base-path=" + base).
-				AssertSuccessful()
-			client.Command("proto:build --base-path=" + base).
-				AssertSuccessful().
-				AssertErrorOutputContains("Compiled Protobuf schemas")
-
-			goStub := filepath.Join(
-				base, "genproto", "go", "inspire", "inspireconnect",
-				"inspire_service.connect.go",
-			)
-			assert.FileExists(t, goStub)
-		})
-	}
+	goStub := filepath.Join(
+		base, "genproto", "go", "inspire", "inspireconnect",
+		"inspire_service.connect.go",
+	)
+	assert.FileExists(t, goStub)
 }

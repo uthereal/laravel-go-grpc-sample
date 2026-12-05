@@ -10,7 +10,6 @@
 - `quotes/`: domain package for parsing and drawing quotes with an optional deterministic seed.
 - `rpc/inspire_service/`: thin ConnectRPC handler implementing `InspireServiceHandler`.
 - `routes/api.go`: mounts `InspireService` on Laravel's router with `router.New` and `interceptor.New`.
-- `tests/`: unit and feature tests.
 
 ## Requirements
 
