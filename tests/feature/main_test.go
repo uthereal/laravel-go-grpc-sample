@@ -1,7 +1,6 @@
 package feature_test
 
 import (
-	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -18,17 +17,9 @@ type drawQuotePayload struct {
 	PoolSize int32  `json:"poolSize"`
 }
 
-// manifestChunk mirrors one entry in Vite's .vite/manifest.json.
-type manifestChunk struct {
-	File string `json:"file"`
-}
-
-// hasProtoToolchain reports whether buf and protoc plugins are in PATH.
-func hasProtoToolchain(withTS bool) bool {
+// hasProtoToolchain reports whether buf and Go protoc plugins are in PATH.
+func hasProtoToolchain() bool {
 	tools := []string{"buf", "protoc-gen-go", "protoc-gen-connect-go"}
-	if withTS {
-		tools = append(tools, "protoc-gen-es")
-	}
 	for _, tool := range tools {
 		_, err := exec.LookPath(tool)
 		if err != nil {
@@ -74,23 +65,4 @@ func copyProtoWorkspace(t *testing.T) string {
 	})
 	require.NoError(t, err)
 	return dst
-}
-
-// builtAppAssetURL resolves the built /build/... path from Vite's manifest.
-func builtAppAssetURL(t *testing.T) string {
-	t.Helper()
-
-	manifestPath := filepath.Join(
-		config.Root(), "public", "build", ".vite", "manifest.json",
-	)
-	raw, err := os.ReadFile(manifestPath)
-	require.NoError(t, err)
-
-	var manifest map[string]manifestChunk
-	err = json.Unmarshal(raw, &manifest)
-	require.NoError(t, err)
-
-	entry, ok := manifest["resources/js/app.ts"]
-	require.True(t, ok)
-	return "/build/" + entry.File
 }

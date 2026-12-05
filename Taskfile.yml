@@ -1,31 +1,52 @@
 version: "3"
 
+vars:
+  GO_BIN:
+    sh: which go
+  GOFMT_BIN:
+    sh: which gofmt
+
 tasks:
-  proto:generate:
-    desc: Generate Go Protobuf/ConnectRPC stubs and TypeScript browser clients
+  proto:install:
+    desc: Scaffold proto/buf.yaml and proto/buf.gen.yaml
     cmds:
-      - go run . proto:generate --ts
+      - go run . proto:install --force
 
-  proto:generate:go:
-    desc: Generate Go Protobuf/ConnectRPC stubs only
+  proto:build:
+    desc: Lint Protobuf schemas and generate Go ConnectRPC stubs
     cmds:
-      - go run . proto:generate
+      - go run . proto:build
 
-  build:frontend:
-    desc: Type-check TypeScript and build Vite frontend assets
+  fmt:
+    desc: Format all Go source files with gofmt
+    method: checksum
+    sources:
+      - "**/*.go"
+      - "{{.GOFMT_BIN}}"
     cmds:
-      - npm run types:check
-      - npm run build
-
-  test:
-    desc: Run all Go unit and feature tests with the race detector
-    cmds:
-      - go test -race -v ./...
+      - gofmt -w .
 
   vet:
     desc: Run go vet across all packages
+    method: checksum
+    sources:
+      - "**/*.go"
+      - go.mod
+      - go.sum
+      - "{{.GO_BIN}}"
     cmds:
       - go vet ./...
+
+  test:
+    desc: Run all Go unit and feature tests with the race detector
+    method: checksum
+    sources:
+      - "**/*.go"
+      - go.mod
+      - go.sum
+      - "{{.GO_BIN}}"
+    cmds:
+      - go test -race -v ./...
 
   serve:
     desc: Start the Laravel Go HTTP server

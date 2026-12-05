@@ -1,24 +1,17 @@
 package feature_test
 
 import (
-	"context"
 	"net/http"
 	"path/filepath"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 
 	sampletests "laravel-go-grpc-sample/tests"
 )
 
 func TestInspireService_DrawQuote(t *testing.T) {
-	ctxTimeout, cancel := context.WithTimeout(
-		context.Background(), 5*time.Second,
-	)
-	defer cancel()
-	require.NoError(t, ctxTimeout.Err())
+	t.Parallel()
 
 	tests := []struct {
 		name       string
@@ -63,6 +56,7 @@ func TestInspireService_DrawQuote(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
 			client := sampletests.New(t)
 			const endpoint = "/inspire.InspireService/DrawQuote"
 
@@ -89,6 +83,7 @@ func TestInspireService_DrawQuote(t *testing.T) {
 
 	for _, tt := range errTests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
 			client := sampletests.New(t)
 			const endpoint = "/inspire.InspireService/DrawQuote"
 
@@ -99,75 +94,30 @@ func TestInspireService_DrawQuote(t *testing.T) {
 	}
 }
 
-func TestWelcomeView(t *testing.T) {
-	ctxTimeout, cancel := context.WithTimeout(
-		context.Background(), 5*time.Second,
-	)
-	defer cancel()
-	require.NoError(t, ctxTimeout.Err())
-
-	tests := []struct {
-		name     string
-		path     string
-		wantView string
-	}{
-		{
-			name:     "serves welcome view with alpine ui and vite script",
-			path:     "/",
-			wantView: "welcome",
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			client := sampletests.New(t)
-			assetURL := builtAppAssetURL(t)
-
-			client.Get(tt.path).
-				AssertOK().
-				AssertViewIs(tt.wantView).
-				AssertSeeHTML(`data-testid="inspire-app"`).
-				AssertSeeHTML(`data-testid="quote-text"`).
-				AssertSeeHTML(`data-testid="quote-author"`).
-				AssertSeeHTML(`data-testid="draw-button"`).
-				AssertSeeHTML(`data-testid="quote-error"`).
-				AssertSeeHTML(assetURL)
-
-			client.Get(assetURL).AssertOK()
-		})
-	}
-}
-
 func TestProtoBuildCommand(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
-		name      string
-		includeTS bool
+		name string
 	}{
 		{
-			name:      "installs default go config and builds go stubs only",
-			includeTS: false,
-		},
-		{
-			name:      "installs with --protoc-gen-es and builds go and ts stubs",
-			includeTS: true,
+			name: "installs default go config and builds go stubs",
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if !hasProtoToolchain(tt.includeTS) {
+			t.Parallel()
+			if !hasProtoToolchain() {
 				t.Skip("buf/protoc toolchain not present in PATH")
 			}
 
 			client := sampletests.New(t)
 			base := copyProtoWorkspace(t)
-			installCmd := "proto:install --force --base-path=" + base
-			if tt.includeTS {
-				installCmd += " --protoc-gen-es"
-			}
-			client.Command(installCmd).AssertSuccessful()
 
-			client.Command("proto:build --deps=false --base-path=" + base).
+			client.Command("proto:install --force --base-path=" + base).
+				AssertSuccessful()
+			client.Command("proto:build --base-path=" + base).
 				AssertSuccessful().
 				AssertErrorOutputContains("Compiled Protobuf schemas")
 
@@ -176,15 +126,6 @@ func TestProtoBuildCommand(t *testing.T) {
 				"inspire_service.connect.go",
 			)
 			assert.FileExists(t, goStub)
-
-			tsStub := filepath.Join(
-				base, "genproto", "ts", "inspire", "inspire_service_pb.ts",
-			)
-			if tt.includeTS {
-				assert.FileExists(t, tsStub)
-			} else {
-				assert.NoFileExists(t, tsStub)
-			}
 		})
 	}
 }

@@ -2,9 +2,8 @@ package bootstrap
 
 import (
 	"github.com/uthereal/laravel-go-grpc"
-	laravel "go.laravel.com"
+	"go.laravel.com"
 
-	"laravel-go-grpc-sample/resources"
 	"laravel-go-grpc-sample/routes"
 )
 
@@ -12,11 +11,9 @@ import (
 func Options() laravel.Options {
 	return laravel.Options{
 		Routes: laravel.Routes{
-			Web:    routes.Web,
 			Bare:   routes.API,
 			Health: "/up",
 		},
-		Views: resources.Views,
 		Packages: []laravel.Package{
 			grpc.New(),
 		},

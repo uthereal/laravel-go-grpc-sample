@@ -4,14 +4,13 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	laravel "go.laravel.com"
+	"go.laravel.com"
 	"go.laravel.com/config"
 
-	"laravel-go-grpc-sample/resources"
 	"laravel-go-grpc-sample/routes"
 )
 
-// newRouteTestApp constructs a Laravel application wired with project routes.
+// newRouteTestApp constructs a Laravel application wired with API routes.
 func newRouteTestApp(t *testing.T) *laravel.App {
 	t.Helper()
 
@@ -22,10 +21,8 @@ func newRouteTestApp(t *testing.T) *laravel.App {
 			"SESSION_DRIVER": "memory",
 		}),
 		Routes: laravel.Routes{
-			Web:  routes.Web,
 			Bare: routes.API,
 		},
-		Views: resources.Views,
 	})
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = app.Close() })
