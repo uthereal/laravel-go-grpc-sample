@@ -20,12 +20,34 @@ import (
 func TestNew(t *testing.T) {
 	t.Parallel()
 
-	h, err := inspire_service.New(stubPool{})
-	require.NoError(t, err)
-	assert.NotNil(t, h)
+	tests := []struct {
+		name    string
+		pool    quotes.Pool
+		wantErr string
+	}{
+		{
+			name: "constructs handler with non-nil pool",
+			pool: stubPool{},
+		},
+		{
+			name:    "rejects nil pool",
+			wantErr: "quote pool cannot be nil",
+		},
+	}
 
-	_, err = inspire_service.New(nil)
-	assert.ErrorContains(t, err, "quote pool cannot be nil")
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			h, err := inspire_service.New(tt.pool)
+			if tt.wantErr != "" {
+				assert.ErrorContains(t, err, tt.wantErr)
+				return
+			}
+			require.NoError(t, err)
+			assert.NotNil(t, h)
+		})
+	}
 }
 
 func TestHandler_DrawQuote(t *testing.T) {
