@@ -1,3 +1,7 @@
+<p align="center">
+  <img src=".github/gopher.png" alt="Turbo Gopher" width="480" />
+</p>
+
 ## Introduction
 
 `laravel-go-grpc-sample` is a [Laravel for Go](https://laravel.com/go/) sample application demonstrating [`github.com/uthereal/laravel-go-grpc`](https://github.com/uthereal/laravel-go-grpc) with Buf v2, ConnectRPC, and an Alpine.js browser client.
