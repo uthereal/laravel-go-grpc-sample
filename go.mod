@@ -6,7 +6,7 @@ require (
 	connectrpc.com/connect v1.21.1
 	github.com/stretchr/testify v1.12.1
 	github.com/uthereal/laravel-go-grpc v1.0.3
-	go.laravel.com v0.2.0
+	go.laravel.com v0.3.0
 	google.golang.org/protobuf v1.36.12
 )
 
