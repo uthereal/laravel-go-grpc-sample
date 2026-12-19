@@ -5,7 +5,7 @@ go 1.27
 require (
 	connectrpc.com/connect v1.21.1
 	github.com/stretchr/testify v1.12.1
-	github.com/uthereal/laravel-go-grpc v1.0.3
+	github.com/uthereal/laravel-go-grpc v1.0.4
 	go.laravel.com v0.3.0
 	google.golang.org/protobuf v1.36.12
 )
@@ -34,7 +34,7 @@ require (
 	go.uber.org/atomic v1.12.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/crypto v0.60.0 // indirect
-	golang.org/x/mod v0.43.0 // indirect
+	golang.org/x/mod v0.44.0 // indirect
 	golang.org/x/net v0.64.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/term v0.48.0 // indirect
